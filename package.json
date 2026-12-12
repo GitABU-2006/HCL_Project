@@ -1,0 +1,12 @@
+{
+  "name": "music-streaming-trends-analysis",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Music Streaming Trends Analysis (SoundPulse) - Light Theme Full-Stack App",
+  "scripts": {
+    "dev": "\"C:\\Users\\Abu\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe\" scripts/dev.py",
+    "start": "\"C:\\Users\\Abu\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe\" -m uvicorn backend.main:app --host 127.0.0.1 --port 8000",
+    "build": "npm --prefix frontend run build",
+    "test": "\"C:\\Users\\Abu\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe\" -m pytest tests/test_backend.py -q"
+  }
+}
