@@ -11,7 +11,7 @@ Music streaming platforms generate large volumes of track-level acoustic and gen
 ## 2. Four Measurable Objectives
 
 1. **Data Quality & Deduplication:** Clean `114,000` raw records (`21` columns) using Python (`pandas`/`numpy`) with 100% audit traceability—removing `450` exact same-genre duplicates and `1` corrupt null/`0 ms` record while cleanly separating `24,259` cross-genre `track_id` overlaps into `89,740` unique tracks and `113,549` clean track-genre rows.
-2. **Relational & SQL Analytics:** Model normalized fact/mapping tables and `3` analytical views in Oracle SQL (`sql/oracle/01_ddl_oracle.sql`, `03_views_oracle.sql`) and execute `6` verified business queries (`sql/oracle/02_queries_oracle.sql`) covering top artists, genre rankings, explicit share, and popularity tier distributions.
+2. **Relational & SQL Analytics:** Model normalized fact/mapping tables and `2` analytical views in Oracle SQL (`sql/oracle/01_ddl_oracle.sql`, `03_views_oracle.sql`) and execute `6` verified business queries (`sql/oracle/02_queries_oracle.sql`) covering top artists, genre rankings, explicit share, and popularity tier distributions.
 3. **Statistical Audio Feature Profiling:** Compute an interactive `10`-feature Pearson correlation matrix, popularity histogram (`0–100`), decile audio progression (`0–9` through `90–100`), and stratified `1,500`-track scatter analysis without fabricating missing release dates or stream counts.
 4. **Decision-Ready Visualization & Exploration:** Deliver an interactive `8`-page React + FastAPI web platform (`SoundPulse`, achieving `100%` pass rate across automated backend/route tests) alongside `5` documented Power BI DAX measures for executive slicing.
 
