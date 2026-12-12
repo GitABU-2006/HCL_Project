@@ -17,4 +17,4 @@ No pre-built `.pbix` binary or fabricated screenshot is included. Follow these s
 5. Build 3 report pages with slicers on `track_genre`, `popularity_tier`, and `explicit`:
    - **Page 1 — Executive Overview:** KPI cards, Popularity Histogram, Explicit vs Clean breakdown.
    - **Page 2 — Artist & Genre Ranking:** Top 10 Artists horizontal bar chart (`Avg Track Popularity`), Top Genres bar/donut chart.
-   - **Page 3 — Audio Feature Matrix:** Scatter plot (`Danceability` vs `Popularity`), Energy vs Acousticness comparison.
+   - **Page 3 — Audio Feature Matrix:** Scatter plot (`Danceability` vs `Popularity`), Energy vs Acousticness comparison
