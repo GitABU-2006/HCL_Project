@@ -11,6 +11,7 @@
 - **Cleaned Outputs Generated into `data/clean/`:**
   - [clean_tracks.csv](../data/clean/clean_tracks.csv) — **`89,740` unique cleaned tracks** (primary key `track_id`)
   - [clean_track_genres.csv](../data/clean/clean_track_genres.csv) — **`113,549` deduplicated `(track_id, track_genre)` pairs**
+  - [data_quality_log.csv](../data/clean/data_quality_log.csv) — **Audit log (`issue`, `rule_applied`, `rows_affected`, `explanation`) recording every cleaning rule**
   - [analytics_summary.json](../data/clean/analytics_summary.json) — Precomputed KPIs, correlations, deciles, and DQ counters
   - [spotify_analytics.db](../data/clean/spotify_analytics.db) — Local SQLite query mirror backing API & SQL insights
 

@@ -1,0 +1,10 @@
+issue,rule_applied,rows_affected,explanation
+Redundant CSV export index column ('Unnamed: 0'),Drop Unnamed: 0 column upon raw CSV ingestion,114000,Removed the auto-generated row index column while preserving every track record.
+Leading or trailing whitespace in text metadata,"Strip surrounding whitespace across track_id, artists, album_name, track_name, and track_genre",8,Cleaned stray spaces in artist credit strings so grouping keys match consistently.
+"Exact duplicate (track_id, track_genre) records","Drop duplicates on subset ['track_id', 'track_genre'] keeping first row",450,Eliminated same-track within-genre duplicates so genre counts and averages are not double-counted.
+Corrupt row with NaN text metadata and 0 ms duration,Exclude rows where artists/album_name/track_name is NaN or duration_ms <= 0,1,Removed the single corrupted zero-duration/null-metadata row (index 65900) rather than inventing missing fields.
+Cross-genre track_id overlaps across playlists,Keep multi-genre pairs in clean_track_genres.csv and deduplicate unique track_id into clean_tracks.csv,23809,Prevented popular songs appearing in multiple genres from inflating unique track and artist KPIs.
+Semicolon-delimited multi-artist strings,Derive primary_artist from first credited artist before ';' and preserve full credits in artists,22586,Extracted a clean primary_artist key for leaderboards without discarding featured collaborators.
+Zero-tempo (0.0 BPM) acoustic entries,Retain rows and set tempo_anomaly_flag = (tempo <= 0),157,Preserved ambient or unbeat-tracked songs while flagging tempo == 0 explicitly instead of fabricating BPM.
+"Zero-popularity long-tail scores & [0, 100] bounds check",Validate 0 <= popularity <= 100 and flag zero_popularity_flag = (popularity == 0),9347,Verified 0 out-of-range popularity scores and preserved valid zero-popularity tracks explicitly.
+Absent release_date / release_year column in source CSV,Retain schema honestly and bucket tracks into popularity_tier bands,114000,Avoided inventing synthetic release years by modeling acoustic progression across popularity deciles.

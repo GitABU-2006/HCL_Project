@@ -3,6 +3,7 @@
 Outputs into data/clean/:
 - clean_tracks.csv        (deduplicated unique tracks by track_id, corrupt null row removed)
 - clean_track_genres.csv  (deduplicated (track_id, track_genre) mapping for genre analysis)
+- data_quality_log.csv    (audit log of issue, rule_applied, rows_affected, and explanation)
 - analytics_summary.json  (verified KPIs, artist/genre rankings, correlations, distributions, DQ stats)
 """
 
@@ -54,9 +55,15 @@ def run_pipeline() -> dict[str, Any]:
     # Drop unnamed CSV index artifact if present
     df = raw_df.drop(columns=[c for c in ["Unnamed: 0"] if c in raw_df.columns]).copy()
 
-    # Trim text fields cleanly where non-null
-    for col in ["track_id", "artists", "album_name", "track_name", "track_genre"]:
+    # Count and trim text fields cleanly where non-null
+    text_cols = ["track_id", "artists", "album_name", "track_name", "track_genre"]
+    trimmed_mask = pd.Series(False, index=df.index)
+    for col in text_cols:
+        non_null = df[col].notna()
+        as_str = df.loc[non_null, col].astype(str)
+        trimmed_mask.loc[non_null] |= as_str != as_str.str.strip()
         df[col] = df[col].where(df[col].isna(), df[col].astype(str).str.strip())
+    trimmed_rows_count = int(trimmed_mask.sum())
 
     # Test Case 1: Duplicate detection & handling
     # Remove exact (track_id, track_genre) duplicates first for genre-level analysis
@@ -103,10 +110,70 @@ def run_pipeline() -> dict[str, Any]:
     tempo_zero_count = int((df_tracks["tempo"] <= 0).sum())
     duration_zero_raw = int((raw_df["duration_ms"] <= 0).sum())
     extreme_duration_count = int((df_tracks["duration_ms"] > 900_000).sum())  # > 15 min
+    cross_genre_dedup_count = int(df_genre["track_id"].duplicated().sum())
+    multi_artist_rows = int(df_tracks["artists"].str.contains(";", regex=False).sum())
 
-    # Persist cleaned CSVs
+    dq_log_rows = [
+        {
+            "issue": "Redundant CSV export index column ('Unnamed: 0')",
+            "rule_applied": "Drop Unnamed: 0 column upon raw CSV ingestion",
+            "rows_affected": raw_rows,
+            "explanation": "Removed the auto-generated row index column while preserving every track record.",
+        },
+        {
+            "issue": "Leading or trailing whitespace in text metadata",
+            "rule_applied": "Strip surrounding whitespace across track_id, artists, album_name, track_name, and track_genre",
+            "rows_affected": trimmed_rows_count,
+            "explanation": "Cleaned stray spaces in artist credit strings so grouping keys match consistently.",
+        },
+        {
+            "issue": "Exact duplicate (track_id, track_genre) records",
+            "rule_applied": "Drop duplicates on subset ['track_id', 'track_genre'] keeping first row",
+            "rows_affected": track_genre_dups_raw,
+            "explanation": "Eliminated same-track within-genre duplicates so genre counts and averages are not double-counted.",
+        },
+        {
+            "issue": "Corrupt row with NaN text metadata and 0 ms duration",
+            "rule_applied": "Exclude rows where artists/album_name/track_name is NaN or duration_ms <= 0",
+            "rows_affected": corrupt_rows_removed,
+            "explanation": "Removed the single corrupted zero-duration/null-metadata row (index 65900) rather than inventing missing fields.",
+        },
+        {
+            "issue": "Cross-genre track_id overlaps across playlists",
+            "rule_applied": "Keep multi-genre pairs in clean_track_genres.csv and deduplicate unique track_id into clean_tracks.csv",
+            "rows_affected": cross_genre_dedup_count,
+            "explanation": "Prevented popular songs appearing in multiple genres from inflating unique track and artist KPIs.",
+        },
+        {
+            "issue": "Semicolon-delimited multi-artist strings",
+            "rule_applied": "Derive primary_artist from first credited artist before ';' and preserve full credits in artists",
+            "rows_affected": multi_artist_rows,
+            "explanation": "Extracted a clean primary_artist key for leaderboards without discarding featured collaborators.",
+        },
+        {
+            "issue": "Zero-tempo (0.0 BPM) acoustic entries",
+            "rule_applied": "Retain rows and set tempo_anomaly_flag = (tempo <= 0)",
+            "rows_affected": tempo_zero_count,
+            "explanation": "Preserved ambient or unbeat-tracked songs while flagging tempo == 0 explicitly instead of fabricating BPM.",
+        },
+        {
+            "issue": "Zero-popularity long-tail scores & [0, 100] bounds check",
+            "rule_applied": "Validate 0 <= popularity <= 100 and flag zero_popularity_flag = (popularity == 0)",
+            "rows_affected": zero_popularity_count,
+            "explanation": "Verified 0 out-of-range popularity scores and preserved valid zero-popularity tracks explicitly.",
+        },
+        {
+            "issue": "Absent release_date / release_year column in source CSV",
+            "rule_applied": "Retain schema honestly and bucket tracks into popularity_tier bands",
+            "rows_affected": raw_rows,
+            "explanation": "Avoided inventing synthetic release years by modeling acoustic progression across popularity deciles.",
+        },
+    ]
+
+    # Persist cleaned CSVs and data quality log
     df_tracks.to_csv(CLEAN_DIR / "clean_tracks.csv", index=False)
     df_genre.to_csv(CLEAN_DIR / "clean_track_genres.csv", index=False)
+    pd.DataFrame(dq_log_rows).to_csv(CLEAN_DIR / "data_quality_log.csv", index=False)
 
     # Build SQLite mirror for fast backend queries & SQL verification
     _build_sqlite_mirror(df_tracks, df_genre)
