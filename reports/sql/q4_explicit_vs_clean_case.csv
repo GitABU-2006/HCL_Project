@@ -1,0 +1,3 @@
+content_rating,track_count,pct_of_catalog,avg_popularity,avg_danceability,avg_energy,avg_speechiness
+Explicit,7704,8.58,36.89,0.631,0.719,0.209
+Clean / Non-Explicit,82036,91.42,32.86,0.556,0.627,0.076

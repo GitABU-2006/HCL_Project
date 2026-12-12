@@ -38,6 +38,30 @@ class TestMusicStreamingPlatform(unittest.TestCase):
         self.assertFalse(meta["has_stream_counts"])
         self.assertFalse(meta["has_release_date"])
 
+        import csv
+        dq_log_path = PROJECT_ROOT / "data" / "clean" / "data_quality_log.csv"
+        self.assertTrue(dq_log_path.exists(), "data/clean/data_quality_log.csv missing")
+        with dq_log_path.open("r", encoding="utf-8", newline="") as f:
+            rows = list(csv.DictReader(f))
+        self.assertGreaterEqual(len(rows), 8)
+        for col in ("issue", "rule_applied", "rows_affected", "explanation"):
+            self.assertIn(col, rows[0])
+
+    def test_star_schema_sql_and_p9_reports(self) -> None:
+        self.assertTrue((PROJECT_ROOT / "sql" / "schema.sql").exists())
+        self.assertTrue((PROJECT_ROOT / "sql" / "queries.sql").exists())
+        self.assertTrue((PROJECT_ROOT / "data" / "clean" / "star_schema.db").exists())
+        self.assertTrue((PROJECT_ROOT / "reports" / "kpis.json").exists())
+        for png in [
+            "01_popularity_tier_trend.png",
+            "02_top10_artists_popularity.png",
+            "03_top12_genres_popularity.png",
+            "04_anomalies_and_audio_correlations.png",
+        ]:
+            self.assertTrue((PROJECT_ROOT / "reports" / png).exists(), f"Missing PNG: {png}")
+        sql_csvs = list((PROJECT_ROOT / "reports" / "sql").glob("q*.csv"))
+        self.assertEqual(len(sql_csvs), 7)
+
     def test_api_endpoints_and_filters(self) -> None:
         for path in [
             "/api/health",

@@ -1,0 +1,11 @@
+artist_rank,primary_artist,unique_tracks,avg_popularity,peak_popularity,avg_energy,avg_valence
+1,Olivia Rodrigo,5,87.4,88,0.498,0.285
+2,One Direction,5,83.0,88,0.688,0.537
+3,Lil Nas X,8,82.75,90,0.639,0.657
+4,Eminem,11,82.73,88,0.79,0.536
+5,Måneskin,5,82.6,86,0.764,0.645
+6,Drake,5,81.8,91,0.563,0.362
+7,Rauw Alejandro,8,81.0,91,0.728,0.44
+8,Bad Bunny,42,80.62,97,0.657,0.45
+9,Ariana Grande,14,80.14,85,0.646,0.435
+10,Camila Cabello,5,79.8,87,0.624,0.586

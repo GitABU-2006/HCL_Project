@@ -1,0 +1,34 @@
+{
+  "source_summary": "data/clean/analytics_summary.json",
+  "assumptions": [
+    "Raw dataset contains Spotify popularity scores (0-100) without stream counts.",
+    "Raw dataset lacks release_date/release_year; trends are evaluated across popularity deciles instead of synthetic years.",
+    "Artist mean popularity averages require >= 5 unique cleaned tracks for statistical stability."
+  ],
+  "kpis": {
+    "total_raw_rows": 114000,
+    "total_unique_tracks": 89740,
+    "total_clean_genre_rows": 113549,
+    "total_unique_artists": 29858,
+    "total_unique_primary_artists": 17648,
+    "total_genres": 114,
+    "avg_popularity": 33.21,
+    "median_popularity": 33.0,
+    "most_popular_genre": "pop-film",
+    "most_popular_genre_avg": 59.28,
+    "most_popular_artist": "Olivia Rodrigo",
+    "most_popular_artist_avg": 87.4,
+    "most_popular_artist_tracks": 5,
+    "explicit_pct": 8.58,
+    "avg_duration_sec": 229.1
+  },
+  "data_quality": {
+    "raw_rows": 114000,
+    "clean_unique_tracks": 89740,
+    "clean_genre_rows": 113549,
+    "same_genre_duplicate_rows_removed": 450,
+    "corrupt_null_duration_rows_removed": 1,
+    "zero_tempo_anomaly_tracks": 157,
+    "zero_popularity_tracks": 9347
+  }
+}

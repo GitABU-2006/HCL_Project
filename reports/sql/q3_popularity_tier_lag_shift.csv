@@ -1,0 +1,6 @@
+tier_key,popularity_tier,track_count,avg_danceability,danceability_shift_from_prev_tier,avg_energy,avg_acousticness,avg_tempo
+1,0-19 (Long Tail),23023,0.565,,0.624,0.321,121.7
+2,20-39 (Emerging),30533,0.54,-0.025,0.653,0.34,122.4
+3,40-59 (Moderate),26374,0.574,0.034,0.62,0.34,122.6
+4,60-79 (Popular),9183,0.591,0.017,0.636,0.283,120.4
+5,80-100 (Hit),627,0.651,0.06,0.668,0.209,120.1
